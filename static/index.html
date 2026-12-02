@@ -52,7 +52,7 @@ main.w{padding-bottom:70px}.sec:last-child{padding-bottom:70px}
 @media(max-width:900px){.w{padding:0 18px}.hg{grid-template-columns:1fr;padding-top:38px;padding-bottom:48px;gap:30px}.hv{max-width:520px}.info4{grid-template-columns:1fr 1fr}.info4 div{padding:14px 14px 14px 0;border-left:0;border-bottom:1px solid var(--linha)}.dps{grid-template-columns:1fr 1fr;column-gap:20px}.pg{grid-template-columns:repeat(2,1fr);gap:42px 12px}.how{grid-template-columns:1fr;gap:18px}.cg{grid-template-columns:1fr}.pdp,.cartgrid,.two{grid-template-columns:1fr;gap:24px}.fg{grid-template-columns:1fr 1fr}.bar{flex-wrap:wrap;gap:12px}.srch{order:3;flex:1 1 100%;max-width:none;margin:0}.bag{margin-left:auto}.sec{padding-top:50px}.buy{position:sticky;bottom:0;background:#fff;padding:12px 0;z-index:6;border-top:1px solid var(--linha)}}
 @media(max-width:560px){.dps{grid-template-columns:1fr}}@media(max-width:900px){.hv{aspect-ratio:1/.8}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body><div id="sp"><div id="spl">MATEUS IMPORTS</div></div><div id="app"></div><div id="toast"></div><script>
+</style></head><body><div id="sp"><div id="spl">MATEUS IMPORTS</div></div><div id="app"></div><div id="toast"></div><script src="glass-reveal.js"></script><script>
 const $=s=>document.querySelector(s),E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const R=n=>(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const ST=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
@@ -66,10 +66,13 @@ const price=p=>p.promo>0&&p.promo<p.price?p.promo:p.price,num=v=>Math.max(0,pars
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',2600)}
 const catName=id=>(db.cats.find(c=>c.id===id)||{}).name||'';
 const sold=()=>{const m={};db.orders.filter(o=>o.st!=='Cancelado').forEach(o=>o.items.forEach(i=>m[i.pid]=(m[i.pid]||0)+i.qty));return m};
-// splash
+// splash: abertura "vidro líquido" (WebGL2); sem WebGL cai na animação simples com a logo
 (()=>{const s=$('#sp'),rm=matchMedia('(prefers-reduced-motion:reduce)').matches;let seen=false;try{seen=sessionStorage.getItem('mi_sp')}catch(e){}
 const x=()=>{s.style.opacity=0;setTimeout(()=>s.remove(),600)};if(seen||rm){s.remove();return}try{sessionStorage.setItem('mi_sp',1)}catch(e){}
-if(db.s.logo)$('#spl').outerHTML='<img src="'+db.s.logo+'" alt="">';setTimeout(x,2400);s.onclick=x})();
+const legacy=()=>{s.innerHTML='<img src="'+db.s.logo+'" alt="">';setTimeout(x,2400)};
+let g=null;try{if(window.GlassReveal){const keep=s.innerHTML;s.innerHTML='';g=GlassReveal(s,{onDone:()=>setTimeout(x,500),onError:legacy});if(!g)s.innerHTML=keep}}catch(e){g=null}
+if(g)setTimeout(x,6500);else legacy();s.onclick=x})();
+
 // totals (recalculated from catalog prices, never from cart prices)
 function cErr(cp,sub){if(!cp)return'Cupom inválido';if(!cp.on)return'Cupom inativo';if(cp.exp&&new Date(cp.exp+'T23:59:59')<new Date())return'Cupom expirado';if(cp.max&&cp.used>=cp.max)return'Cupom esgotado';if(sub<cp.min)return'Compra mínima de '+R(cp.min);return''}
 function calc(code){const L=cart.map(c=>{const p=db.prods.find(x=>x.id===c.pid);return p&&p.active?{c,p,u:price(p),sub:Math.round(price(p)*c.qty*100)/100}:null}).filter(Boolean);
