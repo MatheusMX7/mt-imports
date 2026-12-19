@@ -284,7 +284,9 @@ STATIC = Path(__file__).resolve().parent.parent / "static"
 
 @app.middleware("http")
 async def sec_headers(request, call_next):
-    r = await call_next(request); r.headers.update({"X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "same-origin"}); return r
+    r = await call_next(request); r.headers.update({"X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "same-origin"})
+    if not request.url.path.startswith("/api"): r.headers["Cache-Control"] = "no-cache"  # o navegador sempre confere se há versão nova da loja
+    return r
 
 @app.get("/admin", include_in_schema=False)
 def admin_page(): return FileResponse(STATIC / "admin.html")

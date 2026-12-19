@@ -1,0 +1,6 @@
+{
+  "name": "Mateus Imports",
+  "description": "Moda importada com pedido direto pelo WhatsApp. Camisetas, polos, shorts, calças e acessórios.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
